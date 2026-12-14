@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Guitar Tabifier",
+  "version": "0.1.0",
+  "description": "Local guitar note learning",
+  "permissions": [
+    "sidePanel"
+  ],
+  "side_panel": {
+    "default_path": "index.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open Guitar Tabifier"
+  }
+}
