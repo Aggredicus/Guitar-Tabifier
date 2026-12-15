@@ -1,15 +1,52 @@
-name: Core tests
-on: [push, pull_request]
+name: Test and release
+on:
+  push:
+    branches: [main, initialize-guitar-tabifier]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
         with:
-          node-version: '22'
-      - run: node --test tests/core.test.mjs
-      - run: node --input-type=module --check < app.js
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: latest
+      - run: npm ci --ignore-scripts
+      - run: npm test
       - run: node --check background.js
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run test:browser
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guitar-tabifier
+          path: release/
+          if-no-files-found: error
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: guitar-tabifier
+          path: release
+      - name: Publish once per version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
+          (cd release && sha256sum -c SHA256SUMS)
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Guitar Tabifier $tag" --notes-file docs/RELEASE.md release/*.zip release/SHA256SUMS

@@ -1,36 +1,33 @@
 # Guitar Tabifier
 
-**Hear it. Find it. Play it.** A free, local-first guitar learning tool inspired by the general idea of following music as it plays, independently implemented without copying OrbKord source, assets, or tabs.
+[Download the latest release](https://github.com/Aggredicus/Guitar-Tabifier/releases/latest) · [Testing and build history](https://github.com/Aggredicus/Guitar-Tabifier/actions) · [Rights and privacy](docs/RIGHTS.md)
 
-[Try the web app once GitHub Pages is enabled](https://aggredicus.github.io/Guitar-Tabifier/) · [Source](https://github.com/Aggredicus/Guitar-Tabifier)
+Learn a melody one note at a time. Guitar Tabifier listens to a clear guitar line, suggests frets on a six-string guitar and waits for you to play the notes back. It runs locally with no account, paid inference API, analytics or third-party runtime dependencies.
 
-## v0.1 — reconstructed alpha
-- Live monophonic pitch estimation (Web Audio, normalized difference / periodicity).
-- Standard and Drop D tuning, suggested fretboard positions, rolling six-string tab.
-- Microphone and explicit browser-tab audio selection; no video analysis or audio recording.
-- Original synthetic exercise; in-memory phrase playback at 50%, 75% or 100%.
-- Experimental Chromium side panel; no site host permissions, no content script, no scraping.
-- No third-party runtime dependencies or cloud services.
+## Start playing
 
-### Try locally
-Run `python -m http.server 8000` from the repository root, then open http://localhost:8000. Use the original demo first. For live microphone, grant permission and play a single note at a time. For authorized tab audio on desktop Chrome/Edge, open the source in another tab, choose Share tab audio, select that tab and enable audio in the picker. Stop sharing when finished. Audio availability depends on browser and operating system.
+**Chrome side panel** — Extract the release ZIP. In desktop Chrome, open `chrome://extensions`, enable Developer mode, click **Load unpacked** and select the extracted folder containing `manifest.json`. Pin Guitar Tabifier, then click its pick icon or extension entry beside the video. If permission prompts are unavailable in the panel, use the web app in a separate window.
 
-### Extension (experimental)
-In desktop Chrome, open chrome://extensions, enable Developer mode, select Load unpacked and choose the repository root. Click the extension toolbar icon to open its side panel. Microphone and sharing permission behavior in the side panel requires real-browser verification; if unavailable, use the web app alongside the video. No Chrome Web Store publication is claimed.
+**Web app** — From the extracted folder or repository root, run `python -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). On Windows, use `py` if needed. Any HTTPS static host serving JavaScript modules also works. Double-clicking index.html may block modules and live audio.
 
-### Tests
-`node --test tests/core.test.mjs`. Synthetic signals test pitch recognition, silence, fingering and repeated notes separated by silence. These tests are not evidence of accuracy on songs or mixed recordings. Browser manual acceptance remains required.
+1. Press **Play** to try Afterglow. Select **Demo** for two more original exercises.
+2. For an authorized video, open it in another desktop Chrome or Edge tab. Choose **Browser tab**, select that tab and enable **Share tab audio**. Control the video in its own player. The app listens in real time and does not follow the source player's timeline when you seek. Stop before skipping to another song.
+3. Alternatively, select **Mic** for live guitar, or **Open file** for a local audio or video clip. Try WAV or MP3 first. The local decoder analyzes channel one. Keep clips under ten minutes and 120 MB, shorter on memory-constrained devices.
+4. Stop listening to replay the estimated melody. For a local file, use **Hear tab** to compare the transcription with the recording. Select a fret number to hear the pitch, then **Edit** to correct the pitch, change the string or delete the note.
+5. Choose a phrase with the chevrons. Loop it and reduce the speed. **Practice** listens through the microphone and advances when you match each pitch. Mute other sound before starting.
+6. **Export tab** saves text or CSV. Sessions are held in memory. Export before changing sources, reloading or closing the page.
 
-### Rights and privacy
-Use only sources you are authorized to analyze, including your own performance, appropriately licensed music and public-domain compositions with rights-cleared recordings. Check source platform terms. The software does not fetch YouTube media, bypass access restrictions, record files, distribute tabs, or upload audio. User-selected live streams are processed in memory; the display-sharing API requires a video track even though the program does not read its frames. Generated notes remain in memory until cleared or the page closes. Local processing does not automatically make transcription lawful; software licensing does not grant rights to music. See [rights and privacy](docs/RIGHTS.md).
+## What to expect
 
-### Roadmap
-- [x] Reconstructed pitch, tab, fretboard, microphone and original demo implementation.
-- [x] Browser sharing and experimental side-panel source.
-- [ ] Manual desktop Chrome/Edge and microphone acceptance, Pages deployment verification.
-- [ ] Accurate onset and legato segmentation, timing and rhythm.
-- [ ] Polyphonic guitar/chord detection, source separation and uncertain-note handling.
-- [ ] Media-time synchronization and phrase navigation for supported authorized sources.
-- [ ] Camera-based fingering assistance only where consent and rights allow.
+- Standard, Drop D, Open G and half-step-down tunings. Capo 0–9. Suggested positions stay within 24 physical frets. Changing tuning recalculates positions. A zero is open relative to the capo and × indicates an unplayable pitch.
+- Pitches D2–E6 at A4 = 440 Hz. The detector compares overlapping 55 ms windows every 20 ms. It checks pitch stability and estimates attacks. The live limit is 30 minutes per session.
+- Phrases group up to 16 notes for practice. Tab columns are evenly spaced. Playback and CSV use measured onset times. Live review trims outer silence. Pitch estimates cannot tell which string was actually played.
+- This release targets single-note melodies. Expect errors with chords, dense mixes, speech, distorted attacks, bends and fast legato. There is no visual hand tracking, automatic song isolation or integration with a streaming service's API. Tab audio availability varies by browser and OS. Use Mic or a local file on mobile.
 
-GPL-3.0-only; existing LICENSE preserved. No warranty. Contributions welcome.
+## Development
+
+With a current Node.js installation, run `npm ci`, `npm test`, `npx playwright install chromium`, then `npm run test:browser`. The browser tests use in-memory assets, simulated streams and generated tones. Build the unpacked-extension ZIP and checksum with `npm run package` on Linux. The same source files run in both modes.
+
+For device acceptance, try an authorized isolated guitar tab with tab audio enabled and disabled, stop from the browser sharing indicator, and check for duplicate sound. Try a real microphone with consecutive open strings and repeated notes. Check the side panel and a narrow phone screen. Automated tests cannot establish accuracy on real music or hardware compatibility.
+
+GPL-3.0-only. See [LICENSE](LICENSE). Use only audio you are authorized to analyze. This project grants no rights over third-party compositions or recordings.
