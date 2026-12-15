@@ -16,7 +16,12 @@ const inline = (code) =>
   JSON.stringify(code) +
   '],{type:"text/javascript"}))';
 const app = flatten("app.js")
-  .replace('"./input.js"', () => inline(read("input.js")))
+  .replace('"./input.js"', () =>
+    JSON.stringify(
+      "data:text/javascript;base64," +
+        Buffer.from(read("input.js")).toString("base64"),
+    ),
+  )
   // Self-contained worker has no imports. Classic mode also works under file://.
   .replace('"./analyze.js", { type: "module" }', () => inline(worker));
 const js = ['(()=>{"use strict";', src, flatten("view.js"), app, "})();"].join(
@@ -36,7 +41,7 @@ const csp = [
   "img-src data:",
   "media-src blob:",
   "worker-src blob:",
-  "script-src blob: " + hash(js),
+  "script-src data: " + hash(js),
   "style-src " + hash(style),
   "base-uri 'none'",
   "form-action 'none'",
