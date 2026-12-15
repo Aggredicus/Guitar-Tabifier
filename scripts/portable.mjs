@@ -18,7 +18,9 @@ const inline = (code) =>
 const app = flatten("app.js")
   .replace('"./input.js"', () => inline(read("input.js")))
   .replace('"./analyze.js"', () => inline(worker));
-const js = ['"use strict";', src, flatten("view.js"), app].join("\n");
+const js = ['(()=>{"use strict";', src, flatten("view.js"), app, "})();"].join(
+  "\n",
+);
 new Script(js);
 new Script(worker);
 const style = read("style.css").replace(
@@ -45,10 +47,7 @@ let html = read("index.html")
     /<script type="module"[^>]*><\/script>/,
     () => "<script>" + js + "</script>",
   )
-  .replace(
-    "</html>",
-    () => "<!--\n" + read("LICENSE").replaceAll("--", "- -") + "\n-->\n</html>",
-  );
+  .replace("</html>", () => "<!--\n" + read("LICENSE") + "\n-->\n</html>");
 if (
   html.includes('src="app.js"') ||
   html.includes('href="style.css"') ||
