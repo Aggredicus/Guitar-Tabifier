@@ -6,6 +6,8 @@ Learn a melody one note at a time. Guitar Tabifier listens to a clear guitar lin
 
 ## Start playing
 
+**Quick start** — [Download the standalone HTML](https://github.com/Aggredicus/Guitar-Tabifier/releases/latest/download/Guitar-Tabifier.html) and open it in desktop Chrome. No installation is needed. If your browser restricts local file permissions, try the web app or extension.
+
 **Chrome side panel** — Extract the release ZIP. In desktop Chrome, open `chrome://extensions`, enable Developer mode, click **Load unpacked** and select the extracted folder containing `manifest.json`. Pin Guitar Tabifier, then click its pick icon or extension entry beside the video. If permission prompts are unavailable in the panel, use the web app in a separate window.
 
 **Web app** — From the extracted folder or repository root, run `python -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). On Windows, use `py` if needed. Any HTTPS static host serving JavaScript modules also works. Double-clicking index.html may block modules and live audio.
@@ -26,7 +28,7 @@ Learn a melody one note at a time. Guitar Tabifier listens to a clear guitar lin
 
 ## Development
 
-With a current Node.js installation, run `npm ci`, `npm test`, `npx playwright install chromium`, then `npm run test:browser`. The browser tests use in-memory assets, simulated streams and generated tones. Build the unpacked-extension ZIP and checksum with `npm run package` on Linux. The same source files run in both modes.
+With a current Node.js installation, run `npm ci`, `npm test`, `npx playwright install chromium`, then `npm run test:browser`. The browser tests use in-memory assets, simulated streams and generated tones. Build the standalone HTML, unpacked-extension ZIP and checksums with `npm run package` on Linux. Run `npm run test:browser -- --portable` after packaging to exercise the HTML directly. The same source files run in both modes.
 
 For device acceptance, try an authorized isolated guitar tab with tab audio enabled and disabled, stop from the browser sharing indicator, and check for duplicate sound. Try a real microphone with consecutive open strings and repeated notes. Check the side panel and a narrow phone screen. Automated tests cannot establish accuracy on real music or hardware compatibility.
 

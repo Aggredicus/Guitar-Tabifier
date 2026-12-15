@@ -1,6 +1,8 @@
 // Offline, isolated regression test. Loopback fixtures only, no physical device permissions.
 import { createServer } from "node:http";
 let server;
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -66,21 +68,27 @@ try {
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const origin = "http://127.0.0.1:" + server.address().port;
-  await context.route("**/*", (route) =>
-    route
-      .request()
-      .url()
-      .startsWith(origin + "/")
-      ? route.continue()
-      : route.abort(),
-  );
+  const portable = process.argv.includes("--portable");
+  if (!portable)
+    await context.route("**/*", (route) =>
+      route
+        .request()
+        .url()
+        .startsWith(origin + "/")
+        ? route.continue()
+        : route.abort(),
+    );
   const p = await context.newPage();
   p.setDefaultTimeout(6000);
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => {
     if (m.type() === "error") console.error(m.text());
   });
-  await p.goto(origin + "/index.html");
+  await p.goto(
+    portable
+      ? pathToFileURL(resolve("release/Guitar-Tabifier.html")).href
+      : origin + "/index.html",
+  );
   await p.evaluate(() =>
     new MutationObserver(() =>
       console.log("status", document.querySelector("#status").textContent),

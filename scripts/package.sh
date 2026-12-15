@@ -9,4 +9,5 @@ archive="release/Guitar-Tabifier-${version}.zip"
 rm -f "$archive"
 zip -Xq "$archive" "${files[@]}" manifest.json background.js
 unzip -tq "$archive"
-(cd release && sha256sum "Guitar-Tabifier-${version}.zip" > SHA256SUMS)
+node scripts/portable.mjs
+(cd release && sha256sum Guitar-Tabifier.html "Guitar-Tabifier-${version}.zip" > SHA256SUMS)
