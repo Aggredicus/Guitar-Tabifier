@@ -17,7 +17,8 @@ const inline = (code) =>
   '],{type:"text/javascript"}))';
 const app = flatten("app.js")
   .replace('"./input.js"', () => inline(read("input.js")))
-  .replace('"./analyze.js"', () => inline(worker));
+  // Self-contained worker has no imports. Classic mode also works under file://.
+  .replace('"./analyze.js", { type: "module" }', () => inline(worker));
 const js = ['(()=>{"use strict";', src, flatten("view.js"), app, "})();"].join(
   "\n",
 );
