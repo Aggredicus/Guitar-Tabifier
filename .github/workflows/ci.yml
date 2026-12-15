@@ -16,7 +16,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: latest
+          node-version: lts/*
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: node --check background.js

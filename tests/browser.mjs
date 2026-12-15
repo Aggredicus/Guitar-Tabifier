@@ -1,4 +1,6 @@
-// Offline, isolated regression test. No network, physical devices or host permissions.
+// Offline, isolated regression test. Loopback fixtures only, no physical device permissions.
+import { createServer } from "node:http";
+let server;
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -42,7 +44,7 @@ try {
     "analyze.js",
     "input.js",
   ]) {
-    assets.set("https://guitar.invalid/" + name, {
+    assets.set("/" + name, {
       contentType:
         { html: "text/html", svg: "image/svg+xml", css: "text/css" }[
           name.split(".").pop()
@@ -50,17 +52,43 @@ try {
       body: await readFile(name),
     });
   }
-  await context.route("**/*", (route) => {
-    const a = assets.get(route.request().url());
-    return a ? route.fulfill(a) : route.abort();
+  // Worklet requests can bypass the normal page request interceptor.
+  // Serve only the explicitly enumerated, in-memory test assets.
+  server = createServer((req, res) => {
+    const a = assets.get(req.url);
+    if (!a) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    res.writeHead(200, { "Content-Type": a.contentType });
+    res.end(a.body);
   });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const origin = "http://127.0.0.1:" + server.address().port;
+  await context.route("**/*", (route) =>
+    route
+      .request()
+      .url()
+      .startsWith(origin + "/")
+      ? route.continue()
+      : route.abort(),
+  );
   const p = await context.newPage();
   p.setDefaultTimeout(6000);
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => {
     if (m.type() === "error") console.error(m.text());
   });
-  await p.goto("https://guitar.invalid/index.html");
+  await p.goto(origin + "/index.html");
+  await p.evaluate(() =>
+    new MutationObserver(() =>
+      console.log("status", document.querySelector("#status").textContent),
+    ).observe(document.querySelector("#status"), { childList: true }),
+  );
+  p.on("console", (m) => {
+    if (m.type() === "log") console.log(m.text());
+  });
   const click = (s) => p.locator(s).click(),
     value = (s) => p.locator(s).textContent();
   await p.waitForSelector("#tab button.active");
@@ -199,5 +227,6 @@ try {
     "Passed layouts, playback, loop selection, edit, CSV, file decoding, permission denial, synthetic mic and shared tab, pitch coaching, late stream cleanup.",
   );
 } finally {
+  server?.close();
   await browser.close();
 }
