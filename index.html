@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0e1115" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'"
+    />
+    <title>Guitar Tabifier</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <h1>
+          <svg width="35" height="38" viewBox="0 0 40 42" aria-hidden="true">
+            <path
+              d="M3 7Q20-3 37 7C44 14 28 40 20 40S-4 14 3 7"
+              fill="currentColor"
+            />
+            <path
+              d="M9 16v4m5-8v13m6-17v22m6-18v13m5-9v4"
+              stroke="#0a1715"
+              stroke-width="2.7"
+              stroke-linecap="round"
+            /></svg
+          >Guitar <span>Tabifier</span>
+        </h1>
+        <button
+          id="help"
+          class="plain"
+          data-icon="help"
+          aria-label="How to use"
+        >
+          <span>How to use</span>
+        </button>
+        <button id="export" data-icon="save">Export tab</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row sources">
+        <div class="row group" aria-label="Audio sources">
+          <button id="demo" data-icon="music">Demo</button>
+          <button id="share" data-icon="tab">Browser tab</button>
+          <button id="mic" data-icon="mic">Mic</button>
+          <button id="file" data-icon="file">Open file</button>
+          <input hidden type="file" id="upload" accept="audio/*,video/*" />
+        </div>
+        <div class="row options">
+          <label>Tuning<select id="tuning"></select></label
+          ><label>Capo<select id="capo"></select></label>
+        </div>
+      </div>
+      <div class="row" id="notice" hidden>
+        <span id="status" role="status"></span
+        ><button id="cancel">Cancel</button>
+      </div>
+      <div class="top">
+        <section class="panel player">
+          <div class="cover">
+            <video id="media" playsinline hidden></video>
+            <div id="artText">
+              <div id="kind" class="caption">Original exercise</div>
+              <h2 id="title">Afterglow</h2>
+              <div id="meta"></div>
+            </div>
+            <button
+              id="choose"
+              data-icon="list"
+              aria-label="Choose exercise"
+              title="Choose exercise"
+            ></button>
+          </div>
+          <div class="controls">
+            <div class="row track">
+              <time id="time">0:00</time
+              ><canvas
+                id="wave"
+                role="slider"
+                aria-label="Seek"
+                tabindex="0"
+                aria-valuemin="0"
+              ></canvas
+              ><time id="total"></time>
+            </div>
+            <div class="row transport">
+              <select id="speed" aria-label="Playback speed">
+                <option value=".5">0.5×</option>
+                <option value=".75">0.75×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.25">1.25×</option>
+              </select>
+              <div class="row center">
+                <button
+                  id="back"
+                  aria-label="Previous note"
+                  data-icon="back"
+                ></button>
+                <button id="play" aria-label="Play" data-icon="play"></button>
+                <button
+                  id="next"
+                  aria-label="Next note"
+                  data-icon="next"
+                ></button>
+              </div>
+              <button
+                id="loop"
+                data-icon="loop"
+                aria-label="Loop phrase"
+                title="Loop phrase"
+                aria-pressed="false"
+              ></button>
+            </div>
+          </div>
+        </section>
+        <section class="panel board">
+          <div class="row head">
+            <h3>Fretboard</h3>
+            <div class="row legend"><i></i>Current<i></i>Next</div>
+          </div>
+          <canvas
+            id="board"
+            aria-label="Suggested frets, high string on top"
+          ></canvas>
+          <div class="row stats">
+            <div><span>Note</span><b id="note"></b></div>
+            <div><span>String</span><b id="string"></b></div>
+            <div><span>Fret</span><b id="fret"></b></div>
+            <div><span id="nextLabel">Next up</span><b id="up"></b></div>
+          </div>
+        </section>
+      </div>
+      <section class="panel sheet">
+        <div class="row head">
+          <h3>Tablature</h3>
+          <div class="row pages">
+            <button
+              id="prevPage"
+              data-icon="left"
+              aria-label="Previous phrase"
+            ></button
+            ><span id="phrase"></span
+            ><button
+              id="nextPage"
+              data-icon="right"
+              aria-label="Next phrase"
+            ></button>
+          </div>
+          <button id="edit" data-icon="edit">Edit</button
+          ><button id="practice" class="primary" data-icon="target">
+            Practice<span> phrase</span>
+          </button>
+        </div>
+        <div id="tab" aria-label="Guitar tablature"></div>
+        <div class="row foot">
+          <span id="tip"></span><button id="toggle" hidden>Hear tab</button
+          ><button id="clear" class="plain" data-icon="trash">Clear</button>
+        </div>
+      </section>
+      <footer class="row">
+        <span>Audio stays on this device</span
+        ><a
+          href="https://github.com/Aggredicus/Guitar-Tabifier"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Source · GPLv3</a
+        >
+      </footer>
+    </main>
+    <dialog id="modal">
+      <div class="row head">
+        <h3 id="dialogTitle"></h3>
+        <button id="close" data-icon="close" aria-label="Close"></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

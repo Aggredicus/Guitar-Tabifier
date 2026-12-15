@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Guitar Tabifier",
+  "version": "1.0.0",
+  "description": "Live single-note guitar transcription and guided practice from authorized audio.",
+  "permissions": ["sidePanel"],
+  "side_panel": {
+    "default_path": "index.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open Guitar Tabifier"
+  }
+}

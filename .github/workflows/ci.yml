@@ -1,0 +1,58 @@
+name: Test and release
+on:
+  push:
+    branches: [main, initialize-guitar-tabifier]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: node --check background.js
+      - run: |
+          if command -v google-chrome >/dev/null; then
+            echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            npx --no-install playwright install --with-deps chromium
+          fi
+      - run: npm run test:browser
+      - run: npm run package
+      - run: npm run test:browser -- --portable
+      - uses: actions/upload-artifact@v7
+        with:
+          name: guitar-tabifier
+          path: release/
+          if-no-files-found: error
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: guitar-tabifier
+          path: release
+      - name: Publish once per version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
+          (cd release && sha256sum -c SHA256SUMS)
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Guitar Tabifier $tag" --notes-file docs/RELEASE.md release/*.zip release/*.html release/SHA256SUMS
