@@ -150,6 +150,36 @@ try {
   await p.waitForFunction(() =>
     document.querySelector("#status").textContent.includes("Phrase complete"),
   );
+  // Simulate the picker with a generated audio stream and inert video track.
+  await p.evaluate(() => {
+    navigator.mediaDevices.getDisplayMedia = async () => {
+      const av = await navigator.mediaDevices.getUserMedia();
+      const screen = document
+        .createElement("canvas")
+        .captureStream(1)
+        .getVideoTracks()[0];
+      screen.getSettings = () => ({ displaySurface: "browser" });
+      window.videoTrack = screen;
+      av.addTrack(screen);
+      return av;
+    };
+  });
+  await click("#share");
+  await click("#body .primary");
+  await click("#body .primary");
+  await p.waitForFunction(
+    () =>
+      document.querySelector("#kind").textContent === "Live transcription" &&
+      document.querySelector("#note").textContent === "A2",
+  );
+  assert.equal(await p.evaluate(() => window.videoTrack.enabled), false);
+  await p.evaluate(() => window.videoTrack.dispatchEvent(new Event("ended")));
+  await p.waitForFunction(
+    () =>
+      window.track.readyState === "ended" &&
+      window.videoTrack.readyState === "ended",
+  );
+  assert.equal(await value("#kind"), "Session review");
   await p.evaluate(() => {
     navigator.mediaDevices.getUserMedia = () =>
       new Promise((r) => (window.resolveMic = r));
@@ -166,7 +196,7 @@ try {
   await p.waitForFunction(() => window.late.readyState === "ended");
   assert.deepEqual(errors, []);
   console.log(
-    "Passed layouts, playback, loop selection, edit, CSV, file decoding, permission denial, synthetic mic, pitch coaching, late stream cleanup.",
+    "Passed layouts, playback, loop selection, edit, CSV, file decoding, permission denial, synthetic mic and shared tab, pitch coaching, late stream cleanup.",
   );
 } finally {
   await browser.close();

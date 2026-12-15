@@ -279,6 +279,8 @@ async function play() {
   }
   if (!notes.length && !original()) return;
   const id = ++request;
+  clock = audio?.currentTime || 0;
+  offset = pos;
   phase = "play";
   render();
   try {
@@ -455,7 +457,10 @@ $("clear").onclick = () =>
     reset("empty");
     render();
   });
+let pendingFile;
 function release() {
+  if (pendingFile) URL.revokeObjectURL(pendingFile);
+  pendingFile = null;
   request++;
   worker?.terminate();
   worker = null;
@@ -728,7 +733,7 @@ $("upload").onchange = async (e) => {
   phase = "loading";
   msg("Reading local recording…");
   render();
-  let pending = URL.createObjectURL(file);
+  let pending = (pendingFile = URL.createObjectURL(file));
   const fail = (s) => {
     if (pending) URL.revokeObjectURL(pending);
     if (request === id) {
@@ -784,7 +789,7 @@ $("upload").onchange = async (e) => {
       peaks = data.envelope;
       duration = length;
       media.src = url = pending;
-      pending = null;
+      pending = pendingFile = null;
       media.playbackRate = speed();
       dirty = !!notes.length;
       cover("Local file", file.name, notes.length + " estimated notes");

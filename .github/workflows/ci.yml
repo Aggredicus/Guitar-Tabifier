@@ -20,7 +20,12 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: node --check background.js
-      - run: npx --no-install playwright install --with-deps chromium
+      - run: |
+          if command -v google-chrome >/dev/null; then
+            echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            npx --no-install playwright install --with-deps chromium
+          fi
       - run: npm run test:browser
       - run: npm run package
       - uses: actions/upload-artifact@v4
